@@ -1,0 +1,38 @@
+
+name: Crear APK de Aethoria
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Descomprimir juego
+        run: unzip -o Reinos_de_Aethoria_Android_0.2.zip -d proyecto
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Instalar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Compilar APK
+        run: |
+          cd proyecto/aethoria_android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Reinos-de-Aethoria
+          path: proyecto/aethoria_android/app/build/outputs/apk/debug/*.apk
+          
