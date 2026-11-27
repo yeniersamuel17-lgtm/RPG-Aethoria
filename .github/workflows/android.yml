@@ -3,19 +3,23 @@ name: Crear APK de Aethoria
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: Compilar juego Android
     runs-on: ubuntu-latest
 
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
 
-      - name: Descomprimir juego
-        run: unzip -o Reinos_de_Aethoria_Android_0.2.zip -d proyecto
-
-      - name: Configurar Java
+      - name: Preparar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -24,15 +28,28 @@ jobs:
       - name: Instalar Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Descomprimir proyecto
+        run: |
+          mkdir -p proyecto
+          unzip -o Reinos_de_Aethoria_Android_0.2.zip -d proyecto
+          echo "Contenido del proyecto:"
+          find proyecto -maxdepth 3 -type f | head -80
+
+      - name: Localizar proyecto Android
+        run: |
+          find proyecto -name gradlew -type f
+          find proyecto -name build.gradle -o -name build.gradle.kts
+
       - name: Compilar APK
         run: |
           cd proyecto/aethoria_android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Guardar APK
+      - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Reinos-de-Aethoria
+          name: Reinos-de-Aethoria-APK
           path: proyecto/aethoria_android/app/build/outputs/apk/debug/*.apk
-          
+          if-no-files-found: error
+          retention-days: 7
